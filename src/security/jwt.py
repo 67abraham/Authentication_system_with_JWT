@@ -1,4 +1,4 @@
-from jwt import jwt
+import jwt
 from datetime import datetime, timedelta
 from src.model.userLogin import UserLogin
 

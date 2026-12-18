@@ -5,10 +5,11 @@ from src.returnDto.useDTO import userReturnDTO
 from src.database.database import getDB
 from src.model.userModel import User
 from src.security.jwt import generate_jwt
+from dotenv import load_dotenv
 
-
+load_dotenv()
+db = getDB()
 def loginUser (user:UserLogin) -> userReturnDTO:
-    db = getDB()
     if not user.username or not user.password:
         raise ValueError("Username and password are required")
     
@@ -22,4 +23,19 @@ def loginUser (user:UserLogin) -> userReturnDTO:
     get_Token = generate_jwt(user, os.environ.get("JWT_SECRET"))
 
     return userReturnDTO(email=user.username, status="success", token=get_Token)
+
+def register (user:UserLogin):
+    
+    if not user.username or not user.password:
+        raise ValueError("All Field is Required")
+    
+    checkIfUserFound = db.query(User).filter_by(username=user.username).first()
+    if checkIfUserFound:
+        raise ValueError("User Already Exist")
+    hashPassword = PasswordHash()
+    saveUserData:User = User(username =user.username, password= hashPassword.hash(user.password))
+    db.add(saveUserData)
+    db.commit()
+    
+    return userReturnDTO(email=user.username, status="success", token="Please Login to get Token")
     

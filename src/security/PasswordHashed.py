@@ -1,3 +1,3 @@
 from pwdlib import PasswordHash
 
-hasher = PasswordHash()
+hasher = PasswordHash.recommended()
